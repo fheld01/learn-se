@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems Engineering · Lerntool</title>
+<meta name="claude:search" content="Lerntool für die Klausur Systems Engineering (Requirements Engineering) mit Karteikarten zu den BSDS-Fragen und weiteren Folienthemen, Wiederholung nach Nicht gewusst, Teilweise und Gewusst. Dazu ein Aufgaben-Trainer für Use Cases, BPMN und Entscheidungstabellen mit Musterlösung als Diagramm und Selbstkorrektur-Checkliste. Ruhige Karteikarten-Oberfläche in Blau und Weiß.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@500;700&display=swap">
+<style>
+/* Bedienung wie SQL-Werkbank „Theoretische Konzepte“, Farbe: Blau */
+:root{color-scheme:light dark;--bg:light-dark(#dfe6f5,#0e1626);--box:light-dark(#aebfe6,#1c2c4d);--card:light-dark(#fff,#16223a);--ink:light-dark(#101a33,#e6ecfa);--soft:light-dark(#4b5876,#a9b6d4);--line:light-dark(#cdd6ea,#2e3d5f);--pet:light-dark(#1d47b8,#8fb0ff);--mark:light-dark(#c9d8ff,#28407a);--yel:light-dark(#fff0a3,#5c4a10);--blue:light-dark(#1b4fd1,#a3bdff);--bad:light-dark(#c8322f,#ff8a80);--ok:light-dark(#ffcb2e,#f2bd2b);--good:light-dark(#2d7a35,#7fd188);--onc:light-dark(#fff,#101a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.num{font-family:Gabarito,system-ui,sans-serif}h1,h2,h3,p{margin:0;text-wrap:pretty}
+button{font-size:16px;color:inherit;min-height:44px;border:0;border-radius:10px;cursor:pointer;font-weight:500;background:var(--card);padding:8px 16px}
+button:disabled{opacity:.45;cursor:default}.main{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--pet)}[hidden]{display:none!important}.soft{color:var(--soft);font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pet);flex:none;margin-top:2px}label.sw{display:flex;align-items:flex-start;gap:10px;min-height:40px;padding:7px 0;cursor:pointer}
+header,main{max-width:1000px;margin:auto;padding:0 16px}header{padding-top:16px;padding-bottom:14px}main{padding-bottom:48px}
+.kopf1{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}h1{font-size:clamp(23px,4.8vw,32px);line-height:1.08;font-weight:700}
+nav{display:flex;gap:4px;background:var(--box);padding:4px;border-radius:14px}nav button{background:none}nav [aria-current=page]{background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.sp{justify-content:space-between}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 12px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border-radius:10px 10px 0 0;background:var(--box);padding:8px 14px;font-size:15px}.tabs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}.chips [aria-pressed=true] .soft{color:inherit;opacity:.75}
+.kasten{background:var(--box);border-radius:18px;padding:22px clamp(10px,3vw,30px) 18px}
+.karte{background:var(--card);border-radius:12px;min-height:min(420px,54vh);display:flex;flex-direction:column;padding:14px clamp(16px,4vw,40px) 18px}
+.karte .oben{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:15px;color:var(--soft);padding-bottom:9px;border-bottom:2px solid var(--line)}
+.frage{font:500 clamp(21px,4vw,30px)/1.22 Gabarito,system-ui,sans-serif;margin:auto 0;padding:20px 0;display:grid;gap:6px}.karte.auf .frage{font-size:clamp(18px,2.8vw,22px);margin:0;padding:14px 0 10px}
+.karte .ans{font-size:18px;border-top:1px solid var(--line);padding-top:12px}.karte h2{margin:auto 0;padding:20px 0}
+.ans{display:grid;gap:10px;align-content:start}.ans ul{margin:.1em 0;padding-left:1.2em}.ans li+li{margin-top:.2em}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.extra{background:var(--yel);border-radius:8px;padding:8px 12px;font-size:16px}.src{color:var(--blue);font-size:14px}.tag{font-size:13px;border-radius:20px;padding:1px 10px;background:var(--mark);color:var(--ink);margin-left:8px;white-space:nowrap}.tag.luecke{background:var(--yel)}
+.knopf{display:grid;gap:8px;margin-top:14px}.drei{grid-template-columns:repeat(3,minmax(0,1fr))}.knopf button{min-height:58px;font-size:18px;line-height:1.15;padding:8px 6px}.knopf small{display:block;font:14px "Atkinson Hyperlegible",sans-serif}
+.b{background:var(--bad)!important;color:var(--onc)!important}.o{background:var(--ok)!important;color:#101a33!important}.g{background:var(--good)!important;color:var(--onc)!important}
+.panel{background:var(--card);border-radius:14px;padding:clamp(16px,3.5vw,28px);display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--card)}h2{font-size:24px;line-height:1.15}
+.liste{display:grid;gap:6px;margin-top:10px}.liste button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;font:16px/1.35 "Atkinson Hyperlegible",sans-serif;width:100%;padding:11px 16px}.liste span:last-child{color:var(--soft);flex:none;font-size:15px}
+.aufg{display:grid;gap:14px}.q{font-size:18px;display:grid;gap:6px}.q ul{margin:0;padding-left:1.2em}
+.step{border-top:2px solid var(--line);padding-top:14px;display:grid;gap:12px}.step h3{font-size:19px;color:var(--pet)}.check{display:grid}
+.uc{background:var(--bg);border-radius:10px;padding:12px 16px;display:grid;gap:3px;font-size:16px}.uc .ein{padding-left:1.6em}
+table{border-collapse:collapse;font-size:15px;background:var(--card)}th,td{border:1px solid var(--line);padding:4px 10px;text-align:center;vertical-align:top}th{background:var(--bg)}td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto}
+.fig{overflow-x:auto;background:var(--card);border-radius:10px;padding:6px}.fig svg,.bpmn{display:block;max-width:100%;height:auto}
+.bpmn text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink)}.bt{font-size:13px}.bq{font-size:12.5px}.bk{font-size:12.5px;font-style:italic}
+.bl{fill:none;stroke:var(--ink);stroke-width:1.6}.bf{fill:var(--card);stroke:var(--ink);stroke-width:1.8}.pfh{fill:var(--ink)}
+.gross{font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}.th{display:grid;grid-template-columns:230px minmax(0,1fr) 90px;gap:4px 14px;align-items:center;background:var(--card);padding:10px 14px;border-radius:10px;margin-top:6px}.bar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--box)}.th .soft{text-align:right}
+textarea{width:100%;font:15px/1.4 ui-monospace,monospace;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.ed{gap:12px}.ed label{display:grid;gap:4px;font-weight:700}.ed textarea{font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;resize:vertical}#emsg{color:var(--bad);font-weight:700}#emsg:empty{display:none}
+section>*+*{margin-top:14px}
+@media(max-width:600px){nav{width:100%}nav button{flex:1;padding:8px 4px}.th{grid-template-columns:minmax(0,1fr) auto}.bar{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kopf1"><h1>Systems Engineering</h1>
+  <nav aria-label="Bereiche"><button data-go="karten" type="button">Karten</button><button data-go="aufgaben" type="button">Aufgaben</button><button data-go="stand" type="button">Lernstand</button></nav></div>
+  <p class="soft">Klausur Mo 21.12.2026 · Prof. Bächle · Tasten: Leertaste umdrehen, 1/2/3 bewerten, ⌘Z rückgängig</p>
+</header>
+<main>
+  <section id="karten"></section>
+  <section id="aufgaben" hidden></section>
+  <section id="stand" hidden></section>
+</main>
+<script src="karten.js?v=1"></script>
+<script src="bpmn.js?v=1"></script>
+<script src="aufgaben.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
