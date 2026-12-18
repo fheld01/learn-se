@@ -41,7 +41,7 @@
       body += `<polyline class="bl" marker-end="url(#pf)" points="${pts.map((p) => p.join(',')).join(' ')}"/>`;
       if (lab) {
         const [p0, p1] = pts, hor = p0[1] === p1[1];
-        const lx = hor ? p0[0] + (p1[0] > p0[0] ? 10 : -10) : p0[0] + 7, ly = hor ? p0[1] - 8 : p0[1] + 14;
+        const lx = hor ? p0[0] + (p1[0] > p0[0] ? 10 : -10) : p0[0] + 7, ly = hor ? p0[1] + (p1[0] > p0[0] ? -8 : 16) : p0[1] + 14;
         body += `<text class="bk" x="${lx}" y="${ly}" text-anchor="${hor ? (p1[0] > p0[0] ? 'start' : 'end') : 'start'}">${esc(lab)}</text>`;
       }
     });
@@ -54,7 +54,8 @@
       } else if (t === 'x' || t === 'a') {
         body += `<path class="bf" d="M${x} ${y - 21}L${x + 21} ${y}L${x} ${y + 21}L${x - 21} ${y}Z"/>`;
         if (t === 'a') body += `<path class="bl" style="stroke-width:3" d="M${x - 9} ${y}h18M${x} ${y - 9}v18"/>`;
-        if (txt) body += lines(wrap(txt, 18), x - 28, y - 18, 'bq', 'end');
+        if (txt && txt[0] === '^') body += lines(wrap(txt.slice(1), 30), x + 14, y - 28, 'bq', 'start');
+        else if (txt) body += lines(wrap(txt, 18), x - 28, y - 18, 'bq', 'end');
       } else if (t === 's') {
         body += `<circle class="bf" cx="${x}" cy="${y}" r="15"/>`;
         if (txt) { const w = wrap(txt[0] === '!' ? txt.slice(1) : 'AE: ' + txt, 34); body += lines(w, x, y - 30 - (w.length - 1) * 7, 'bq'); }

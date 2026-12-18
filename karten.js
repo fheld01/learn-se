@@ -159,7 +159,7 @@
     /* ---------- LE 5 ---------- */
     ['b45', 'b', 'es', 'Nennen und erläutern Sie die für das Requirements Engineering relevanten Arten von Ereignissen.',
       '- **Externe Ereignisse**: treten **außerhalb** des Systems auf, ausgelöst von einem Akteur in der Umwelt (z. B. „Anmeldung des Kunden liegt vor“)\n- **Zeitliche Ereignisse**: ein **Zeitpunkt** ist erreicht, im System erzeugt (z. B. „Monatsende“, „Beginn der Planungsperiode“)\nFür jedes Ereignis muss es einen Use Case geben, der darauf reagiert (Ereignisliste).',
-      'Lücke: LE 5 hat hier keine Folien. Balzert nennt diese zwei Arten. Prüfen, ob Bächle im WBT eine dritte Art nennt (z. B. interne/Kontroll-Ereignisse).', 'Balzert Bd. 1, S. 264 (Ereignisliste)', 'L'],
+      'LE 5 hat hier keine Folien. Balzert nennt genau diese zwei Arten, und eine alte MC-Frage Bächles (WWIDS19) bestätigt: „Personelle Ereignisse“ sind KEINE Ereignisart.', 'Balzert Bd. 1, S. 264; Altklausur WWIDS19 1(f)', ''],
     ['b46', 'b', 'es', 'Erläutern Sie den Begriff der Essenz.',
       'Die **Essenz** ist der **fachliche Kern** einer Anforderung, **lösungsneutral und technikfrei**: was fachlich gebraucht wird, nicht wie es heute technisch umgesetzt ist.\n- Stakeholder berichten oft **pragmatisch** (mit heutiger Lösung) → Analytiker führt das auf die **Essenz** zurück (1. Schritt), erst danach wird eine Lösung entwickelt (2. Schritt)\n- Sonst entsteht ein „teurer, komplexer **Klon des Altsystems**“',
       '', 'Rupp 2021, Kap. 8.3.6 „Essenzbildung“, S. 160–161', 'A'],
