@@ -222,6 +222,57 @@
     sol: bp(B_002), hint: 'Nachgebaut nach Folie 10. Referenzierte UCs = Teilprozess mit +. Schritte 4 und 5 parallel über UND-Raute aufteilen und wieder synchronisieren. Der Folien-UC ist älter und hält Bächles heutige Formulierungsregeln nicht ein; das Modell zählt.',
     check: [...BP_CHECK, 'UC #001, #003, #004, #020 als Teilprozess (+)', 'UND-Aufteilung vor 4/5 und UND-Synchronisation danach'] });
 
+  /* ================= Entscheidungstabellen ================= */
+  /* et(name, Bedingungen, Aktionen, Regeln) – Regel: [Nummer, 'JN-…' je Bedingung, 'X.X' je Aktion ('.' = leer)] */
+  function et(name, B, A, R) {
+    const k = (n) => `<tr><th colspan="${R.length + 1}" style="text-align:left">${n}</th></tr>`;
+    return `<div class="scroll"><table class="et"><tr><th>${esc(name)}</th>${R.map((r) => `<th>R${r[0]}</th>`).join('')}</tr>${k('Bedingungen')}${B.map((b, i) => `<tr><td>${esc(b)}</td>${R.map((r) => `<td>${r[1][i]}</td>`).join('')}</tr>`).join('')}${k('Aktionen')}${A.map((a, i) => `<tr><td>${esc(a)}</td>${R.map((r) => `<td>${r[2][i] === 'X' ? 'X' : ''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  }
+  const ET_CHECK = [
+    '**Schritt 1**: alle Bedingungen und Aktionen aus dem Text identifiziert, Bedingungen als J/N-Aussagen formuliert',
+    '**Schritt 2**: alle **2ⁿ Regeln** aufgestellt (n = Anzahl Bedingungen)',
+    'Aufbau: Kopf „ET #… Name“, Spalten **R1 … Rn**, **Bedingungsteil oben** (J/N/-), **Aktionsteil unten** (X)',
+    '**Schritt 3 Konsolidieren**: Regeln mit **gleichen Aktionen**, die sich **nur in einer Bedingung** unterscheiden, zu einer Regel mit **„-“** zusammengefasst',
+    '**Schritt 4 Redundanzfreiheit**: keine Regel ist in einer anderen schon enthalten',
+    '**Widerspruchsfreiheit**: keine Bedingungskombination führt zu verschiedenen Aktionen; unsinnige Regeln aus „stupider Kombinatorik“ gestrichen',
+    '**Vollständigkeit**: jede Kombination ist von genau einer Regel abgedeckt; jede Regel hat mindestens eine Aktion'
+  ];
+  const GELD_B = ['Karte gültig', 'PIN korrekt', 'noch nicht 3. fehlerhafte PIN-Eingabe', 'eingezahlter Betrag akzeptabel'];
+  const GELD_A = ['Karte zurückweisen', 'PIN erneut anfordern', 'Karte einbehalten', 'Schacht öffnen', 'Geld verbuchen'];
+  const GELD_16 = []; for (let i = 0; i < 16; i++) { const b = [8, 4, 2, 1].map((m) => (i & m ? 'N' : 'J')).join(''); const a = b[0] === 'N' ? 'X....' : b[1] === 'J' && b[2] === 'J' ? (b[3] === 'J' ? '...XX' : '...X.') : b[2] === 'N' ? '..X..' : '.X...'; GELD_16.push([i + 1, b, a]); }
+  TASKS.push({ id: 'E1', a: 'et', t: 'ET #001 Geld einzahlen (AIM)', k: 'Bächles eigene Musterlösung (LE 9)', q: 'ET #001 „Geld einzahlen“ für UC #001 „Geld einzahlen“:\nIst die Karte gültig und wird die korrekte PIN eingegeben, dann wird der Schacht für die Geldeingabe geöffnet. Ist die Karte nicht gültig, wird sie zurückgewiesen. Ist die PIN falsch, wird sie erneut angefordert. Bei der dritten fehlerhaften PIN-Eingabe wird die Karte einbehalten. Ist der eingezahlte Betrag nach seiner Prüfung akzeptabel (kein Falschgeld, keine Fremdwährung), wird das Geld auf dem Konto des Kunden verbucht. Ansonsten wird der Schacht zur Geldentnahme geöffnet.\n**Modellieren Sie die konsolidierte Entscheidungstabelle ET #001 „Geld einzahlen“.**',
+    sol: `<p><b>Schritt 1:</b> Bedingungen: ${GELD_B.join(', ')}. Aktionen: ${GELD_A.join(', ')}.</p><p><b>Schritt 2:</b> 4 Bedingungen → 2⁴ = 16 Regeln.</p>${et('ET #01 Geld einzahlen', GELD_B, GELD_A, GELD_16)}
+      <p><b>Schritt 3:</b> R3+R4 → R3, R5+R6 → R4, R7+R8 → R5, R9–R16 → R6.</p>${et('ET #01 Geld einzahlen', GELD_B, GELD_A, [[1, 'JJJJ', '...XX'], [2, 'JJJN', '...X.'], [3, 'JJN-', '..X..'], [4, 'JNJ-', '.X...'], [5, 'JNN-', '..X..'], [6, 'N---', 'X....']])}
+      <p><b>Schritt 4:</b> R3 (PIN korrekt, aber 3. Fehleingabe → einbehalten) ist Quatsch aus der Kombinatorik und widerspricht R5 → <b>R3 streichen</b>. Nicht R3 und R5 zu „-“ zusammenfassen, da stimmt die Logik nicht.</p>${et('ET #01 Geld einzahlen', GELD_B, GELD_A, [[1, 'JJJJ', '...XX'], [2, 'JJJN', '...X.'], [4, 'JNJ-', '.X...'], [5, 'JNN-', '..X..'], [6, 'N---', 'X....']])}`,
+    hint: 'Bächle behält nach dem Streichen die alten Regelnummern (R1, R2, R4, R5, R6). Exkurs Schachtelung: Ist eine Bedingung selbst komplex, verweist man auf eine eigene ET, z. B. „eingezahlter Betrag akzeptabel (ET #02 Geld prüfen)“.',
+    check: [...ET_CHECK, 'R3 als widersprüchlich erkannt und gestrichen'] });
+
+  const RAB_B = ['Stammkunde', 'Bestellwert > 100 €', 'Sonderangebot aktiv'], RAB_A = ['Rabatt gewähren', 'keinen Rabatt gewähren'];
+  TASKS.push({ id: 'E2', a: 'et', t: 'Rabatt im Onlineshop', k: 'Altklausur WDSx23 (2024), 10 Punkte', q: 'Ein Onlineshop gewährt Rabatt abhängig von drei Bedingungen:\n1. Kundenstatus: Stammkunde oder Neukunde.\n2. Bestellwert: überschreitet 100 € oder nicht.\n3. Saisonales Angebot: Sonderangebot aktiv oder nicht.\nRegeln:\n- Stammkunde und Bestellwert über 100 € → immer Rabatt, unabhängig vom Sonderangebot.\n- Neukunden erhalten nur dann Rabatt, wenn der Bestellwert über 100 € liegt und ein Sonderangebot aktiv ist.\n- Alle anderen Kombinationen → kein Rabatt.\n**Erstellen Sie die konsolidierte und widerspruchsfreie Entscheidungstabelle.**',
+    sol: `<p><b>Vollständig (2³ = 8 Regeln):</b></p>${et('ET Rabatt gewähren', RAB_B, RAB_A, [[1, 'JJJ', 'X.'], [2, 'JJN', 'X.'], [3, 'JNJ', '.X'], [4, 'JNN', '.X'], [5, 'NJJ', 'X.'], [6, 'NJN', '.X'], [7, 'NNJ', '.X'], [8, 'NNN', '.X']])}
+      <p><b>Konsolidiert:</b> R1+R2 → R1 (Sonderangebot egal); R3+R4+R7+R8 → R3 (Bestellwert ≤ 100 € → nie Rabatt).</p>${et('ET Rabatt gewähren', RAB_B, RAB_A, [[1, 'JJ-', 'X.'], [3, '-N-', '.X'], [5, 'NJJ', 'X.'], [6, 'NJN', '.X']])}`,
+    hint: 'Eine Aktion „keinen Rabatt gewähren“ macht klar, dass jede Regel eine Aktion hat. Alternativ nur A1 „Rabatt gewähren“ und leere Spalten; dann aber erklären.',
+    check: [...ET_CHECK, 'Ergebnis hat 4 Regeln (oder gleichwertig)'] });
+
+  const BU_B = ['Buch lieferbar', 'Bonität in Ordnung'], BU_A = ['Bestellung ablehnen', 'auf Vorauskasse bestellen', 'auf Rechnung bestellen'];
+  TASKS.push({ id: 'E3', a: 'et', t: 'Buchbestellung bei BäMs Lesefreuden', k: 'Altklausur WWIDS19, 10 Punkte', q: 'Muss in der Buchhandlung „BäMs Lesefreuden“ für einen Kunden ein Buch bestellt werden, weil es nicht vorrätig ist, wird zunächst geprüft, ob das Buch lieferbar ist. Für nicht-lieferbare Bücher wird die Bestellung abgelehnt. Bei lieferbaren Büchern wird die Bonität des Kunden geprüft. Wenn diese nicht in Ordnung ist, kann nur auf Vorauskasse bestellt werden. Ist die Bonität in Ordnung, wird immer auf Rechnung bestellt und der Kunde zahlt erst nach Erhalt des Buchs.\n**Modellieren Sie eine konsolidierte Entscheidungstabelle.**',
+    sol: `${et('ET Buch bestellen', BU_B, BU_A, [[1, 'JJ', '..X'], [2, 'JN', '.X.'], [3, 'NJ', 'X..'], [4, 'NN', 'X..']])}<p><b>Konsolidiert:</b> R3+R4 → R3 (bei nicht lieferbarem Buch ist die Bonität egal).</p>${et('ET Buch bestellen', BU_B, BU_A, [[1, 'JJ', '..X'], [2, 'JN', '.X.'], [3, 'N-', 'X..']])}`,
+    hint: '', check: [...ET_CHECK] });
+
+  const KH_B = ['innerhalb der Besuchszeit', 'ansteckende Krankheit', 'Fieber'], KH_A = ['Besuch ohne Einschränkung', 'Begleitung durch Krankenschwester', 'Besuch max. 30 Minuten', 'Besuch ablehnen'];
+  TASKS.push({ id: 'E4', a: 'et', t: 'Besuchsregelung im Krankenhaus', k: 'Altklausur WWIDS120/121, 10 Punkte', q: 'Die Patientin kann ohne Einschränkungen innerhalb der Besuchszeit besucht werden, sofern keine ansteckende Krankheit bei ihr vorliegt und sie kein Fieber hat. Außerhalb der Besuchszeit ist grundsätzlich eine Krankenschwester als Begleitung erforderlich. Falls die Patientin eine ansteckende Krankheit hat, werden Besuche ganz abgelehnt. Wenn die Krankheit nicht ansteckend ist, die Patientin aber Fieber hat, darf der Besuch innerhalb der Besuchszeit maximal 30 Minuten betragen. Außerhalb der Besuchszeiten dürfen Patienten mit Fieber nicht besucht werden.\n**Modellieren Sie eine konsolidierte Entscheidungstabelle.**',
+    sol: `${et('ET Besuch', KH_B, KH_A, [[1, 'JJJ', '...X'], [2, 'JJN', '...X'], [3, 'JNJ', '..X.'], [4, 'JNN', 'X...'], [5, 'NJJ', '...X'], [6, 'NJN', '...X'], [7, 'NNJ', '...X'], [8, 'NNN', '.X..']])}
+      <p><b>Konsolidiert:</b> R1+R2+R5+R6 → R1 (ansteckend → immer ablehnen). R7 bleibt einzeln (unterscheidet sich von R1 in zwei Bedingungen).</p>${et('ET Besuch', KH_B, KH_A, [[1, '-J-', '...X'], [3, 'JNJ', '..X.'], [4, 'JNN', 'X...'], [7, 'NNJ', '...X'], [8, 'NNN', '.X..']])}`,
+    hint: 'Falle: „Außerhalb grundsätzlich Begleitung“ gilt nur, wenn der Besuch überhaupt erlaubt ist. Sonst entsteht ein Widerspruch (Begleitung UND ablehnen).',
+    check: [...ET_CHECK, 'Kein Widerspruch bei außerhalb + Fieber (nur ablehnen)'] });
+
+  const BI_B = ['Exemplar nach Bestandsregeln ausleihbar', 'aktive Vormerkung liegt vor', 'offene Gebühren'], BI_A = ['Funktion „Gebühr bezahlen“ ausführen', 'Ausleihe verbuchen (Rückgabedatum, Quittung)', 'Ausleihe verweigern'];
+  TASKS.push({ id: 'E5', a: 'et', t: 'Ausleihe in der DHBW-Bibliothek', k: 'Altklausur WDSx24 (2025), 10 Punkte', q: 'Ein registrierter Studierender bringt ein physisches Buch und seinen Ausweis an den Ausleihschalter. Die Mitarbeiterin erfasst das Exemplar durch Scannen des Barcodes. Unmittelbar danach entscheidet das Bibliothekssystem:\n1. Die Ausleihe kann direkt fortgesetzt werden (Verbuchung, Rückgabedatum, Quittungsdruck),\n2. es müssen zunächst offene Gebühren bezahlt werden (Funktion „Gebühr bezahlen“), danach wird sofort mit der Ausleihe fortgefahren, oder\n3. die Ausleihe wird aufgrund von Bestandsregeln (z. B. Präsenzbestand) oder einer aktiven Vormerkung verweigert.\nHinweis: Der Lesefehler beim Barcode-Scan wird vorher behandelt und ist nicht Teil der Entscheidung.\n**Erstellen Sie die konsolidierte, redundanz- und widerspruchsfreie Entscheidungstabelle.**',
+    sol: `${et('ET Ausleihe', BI_B, BI_A, [[1, 'JJJ', '..X'], [2, 'JJN', '..X'], [3, 'JNJ', 'XX.'], [4, 'JNN', '.X.'], [5, 'NJJ', '..X'], [6, 'NJN', '..X'], [7, 'NNJ', '..X'], [8, 'NNN', '..X']])}
+      <p><b>Konsolidiert:</b> R5–R8 → R5 (nicht ausleihbar → immer verweigern); R1+R2 → R1 (Vormerkung → verweigern, Gebühren egal).</p>${et('ET Ausleihe', BI_B, BI_A, [[1, 'JJ-', '..X'], [3, 'JNJ', 'XX.'], [4, 'JNN', '.X.'], [5, 'N--', '..X']])}`,
+    hint: 'Der Scan-Lesefehler gehört **nicht** in die ET (steht ausdrücklich im Text). Bei R3 laufen beide Aktionen nacheinander: erst Gebühr, dann Ausleihe.',
+    check: [...ET_CHECK, 'Lesefehler nicht als Bedingung aufgenommen'] });
+
   root.SE_TASKS = TASKS;
   root.SE_UC = { uc, bp, UC_CHECK, BP_CHECK, ul };
 })(window);
