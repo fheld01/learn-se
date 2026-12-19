@@ -62,10 +62,10 @@
     fehl: 'Das Ticket wurde an den Second-Level-Support weitergeleitet.',
     akt: 'primär: Mitarbeiter (First-Level-Support); sekundär: Kunde, Wissensdatenbank',
     ae: 'Das Ticketsystem hat das Ticket automatisch dem Mitarbeiter zugewiesen.',
-    ab: ['Der Mitarbeiter informiert sich im Ticketsystem über das vom Kunden beschriebene Problem.',
-      'Der Mitarbeiter sucht in der Wissensdatenbank nach einem Lösungsvorschlag für gleiche oder ähnliche Probleme.',
-      'Der Mitarbeiter teilt dem Kunden den gefundenen Lösungsvorschlag mit.',
-      'Der Kunde testet den Lösungsvorschlag.',
+    ab: ['Der Mitarbeiter ruft das Ticket im Ticketsystem auf und analysiert das vom Kunden beschriebene Problem.',
+      'Der Mitarbeiter sucht in der Wissensdatenbank nach gleichen oder ähnlichen Problemen und findet einen Lösungsvorschlag.',
+      'Der Mitarbeiter kontaktiert den Kunden und teilt ihm den gefundenen Lösungsvorschlag mit.',
+      'Der Kunde testet den Lösungsvorschlag und bestätigt, dass das Problem gelöst ist.',
       'Der Mitarbeiter schließt das Ticket im Ticketsystem.'],
     erw: [],
     alt: ['3a In der Wissensdatenbank ist keine Lösung dokumentiert: Der Mitarbeiter leitet das Ticket an den Second-Level-Support weiter und der UC wird beendet.',
@@ -73,7 +73,7 @@
   };
   const TXT_TICKET = 'Die All-for-You AG (ERP-Outsourcing als SaaS) führt für den Support ein neues **Ticketsystem** ein. Aus einem Gespräch zum **PUC #001 Ticket im First-Level-Support bearbeiten**:\n„Damit ein Mitarbeiter ein Ticket im First-Level-Support bearbeiten kann, muss durch den Kunden im Ticketsystem ein Ticket mit niedriger Priorität angelegt und anschließend automatisch durch das Ticketsystem einem Mitarbeiter zugewiesen worden sein.\nIst das passiert, sieht die Ticketbearbeitung wie folgt aus: Der Mitarbeiter schaut sich das Ticket im Ticketsystem erst einmal an und informiert sich über das vom Kunden beschriebene Problem. Dann sucht der Mitarbeiter nach gleichen/ähnlichen Problemen in der Wissensdatenbank der All-for-You AG. Wenn keine Lösung in der Wissensdatenbank dokumentiert ist, dann schiebt der Mitarbeiter das Ticket zum Second-Level-Support weiter. Damit wäre dann der Fall für ihn erledigt. Hat er aber Erfolg und findet in der Wissensdatenbank einen Lösungsvorschlag, dann nimmt er Kontakt mit dem Kunden auf, um ihm den Lösungsvorschlag mitzuteilen. Der Kunde testet den Lösungsvorschlag und wenn alles klappt, schließt der Mitarbeiter das Ticket. Sollte das Problem beim Kunden mit dem Lösungsvorschlag nicht gelöst werden können, dann schiebt der Mitarbeiter das Ticket zum Second-Level-Support.“';
   TASKS.push({ id: 'U1', a: 'uc', t: 'Ticket im First-Level-Support bearbeiten', k: 'Altklausur WDSx23 (2024), 15 Punkte', q: TXT_TICKET + '\n**Erstellen Sie den Product Use Case mit der UC-Schablone aus der Vorlesung.**',
-    sol: uc(U_TICKET), hint: 'Knackpunkt: Der Text nennt Vorbedingung und Auslöser in einem Satz. Zustand „Ticket angelegt“ = Vorbedingung, Geschehen „Ticket zugewiesen“ = Auslösendes Ereignis. Beide „schiebt weiter“-Fälle **ersetzen** einen Schritt → Alternativen, nicht Erweiterungen.',
+    sol: uc(U_TICKET), hint: 'Knackpunkt: Der Text nennt Vorbedingung und Auslöser in einem Satz. Zustand „Ticket angelegt“ = Vorbedingung, Geschehen „Ticket zugewiesen“ = Auslösendes Ereignis. Beide „schiebt weiter“-Fälle **ersetzen** einen Schritt → Alternativen, nicht Erweiterungen. Nummer = Schritt, der **ersetzt** wird (wie in Bächles abgehaktem BPMN): keine Lösung nach Suche (2) → statt „mitteilen“ (3) → **3a**; nicht gelöst nach Test (4) → statt „schließen“ (5) → **5a**. Jeder Schritt nennt sein **Ergebnis** (findet …, bestätigt …), der Happy Path nimmt immer den Erfolgsfall an.',
     check: [...UC_CHECK, 'Vorbedingung = Ticket angelegt; Auslöser = Ticket zugewiesen (nicht doppelt)', 'Kein Lösungsvorschlag → **Alternative 3a** mit Weiterleitung und „und der UC wird beendet.“', 'Problem nicht gelöst → **Alternative 5a** mit Weiterleitung und „und der UC wird beendet.“'] });
 
   const U_REPA = {
