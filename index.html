@@ -31,7 +31,7 @@ nav{display:flex;gap:4px;background:var(--box);padding:4px;border-radius:14px}na
 .karte .ans{font-size:18px;border-top:1px solid var(--line);padding-top:12px}.karte h2{margin:auto 0;padding:20px 0}
 .ans{display:grid;gap:10px;align-content:start}.ans ul{margin:.1em 0;padding-left:1.2em}.ans li+li{margin-top:.2em}
 mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.extra{background:var(--yel);border-radius:8px;padding:8px 12px;font-size:16px}.src{color:var(--blue);font-size:14px}.tag{font-size:13px;border-radius:20px;padding:1px 10px;background:var(--mark);color:var(--ink);margin-left:8px;white-space:nowrap}.tag.luecke{background:var(--yel)}.esel{background:light-dark(#ffe6f0,#51203a);border-radius:8px;padding:8px 12px;font-size:16px}button.klein{font-size:14px;padding:4px 12px;min-height:0}
+.extra{background:var(--yel);border-radius:8px;padding:8px 12px;font-size:16px}.src{color:var(--blue);font-size:14px}.tag{font-size:13px;border-radius:20px;padding:1px 10px;background:var(--mark);color:var(--ink);margin-left:8px;white-space:nowrap}.tag.luecke{background:var(--yel)}.uliste{display:grid;gap:6px}.uk{background:var(--card);border-radius:10px;padding:0 14px}.uk summary{display:flex;gap:10px;align-items:flex-start;padding:11px 0;cursor:pointer;list-style:none}.uk summary::-webkit-details-marker{display:none}.uk[open] summary{border-bottom:1px solid var(--line)}.uk .ans{padding:10px 0 14px}.uk .row button{background:var(--bg)}.uq{flex:1}.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--line)}.dot.g{background:var(--good)}.dot.o{background:var(--ok)}.dot.b{background:var(--bad)}.tag.esel-t{background:light-dark(#ffe6f0,#51203a)}.esel{background:light-dark(#ffe6f0,#51203a);border-radius:8px;padding:8px 12px;font-size:16px}button.klein{font-size:14px;padding:4px 12px;min-height:0}
 .knopf{display:grid;gap:8px;margin-top:14px}.drei{grid-template-columns:repeat(3,minmax(0,1fr))}.knopf button{min-height:58px;font-size:18px;line-height:1.15;padding:8px 6px}.knopf small{display:block;font:14px "Atkinson Hyperlegible",sans-serif}
 .b{background:var(--bad)!important;color:var(--onc)!important}.o{background:var(--ok)!important;color:#101a33!important}.g{background:var(--good)!important;color:var(--onc)!important}
 .panel{background:var(--card);border-radius:14px;padding:clamp(16px,3.5vw,28px);display:grid;gap:14px}
@@ -44,7 +44,7 @@ table{border-collapse:collapse;font-size:15px;background:var(--card)}th,td{borde
 .fig{overflow-x:auto;background:var(--card);border-radius:10px;padding:6px}.fig svg,.bpmn{display:block;max-width:100%;height:auto}
 .bpmn text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink)}.bt{font-size:13px}.bq{font-size:12.5px}.bk{font-size:12.5px;font-style:italic}
 .bl{fill:none;stroke:var(--ink);stroke-width:1.6}.bf{fill:var(--card);stroke:var(--ink);stroke-width:1.8}.pfh{fill:var(--ink)}
-.gross{font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}.th{display:grid;grid-template-columns:230px minmax(0,1fr) 90px;gap:4px 14px;align-items:center;background:var(--card);padding:10px 14px;border-radius:10px;margin-top:6px}.bar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--box)}.th .soft{text-align:right}
+.gross{font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}button.th{width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer}.th{display:grid;grid-template-columns:230px minmax(0,1fr) 90px;gap:4px 14px;align-items:center;background:var(--card);padding:10px 14px;border-radius:10px;margin-top:6px}.bar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--box)}.th .soft{text-align:right}
 textarea{width:100%;font:15px/1.4 ui-monospace,monospace;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
 .ed{gap:12px}.ed label{display:grid;gap:4px;font-weight:700}.ed textarea{font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;resize:vertical}#emsg{color:var(--bad);font-weight:700}#emsg:empty{display:none}
 section>*+*{margin-top:14px}
@@ -62,9 +62,9 @@ section>*+*{margin-top:14px}
   <section id="aufgaben" hidden></section>
   <section id="stand" hidden></section>
 </main>
-<script src="karten.js?v=8"></script>
-<script src="bpmn.js?v=8"></script>
-<script src="aufgaben.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="karten.js?v=9"></script>
+<script src="bpmn.js?v=9"></script>
+<script src="aufgaben.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

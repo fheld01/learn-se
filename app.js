@@ -38,6 +38,7 @@
   let view = 'karten';
   function geh(v, keep) {
     view = ['karten', 'aufgaben', 'stand'].includes(v) ? v : 'karten';
+    if (view !== 'stand') { ueb = null; uedit = ''; }
     ['karten', 'aufgaben', 'stand'].forEach((x) => { $('#' + x).hidden = x !== view; });
     $$('[data-go]').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     ({ karten: zeigKarte, aufgaben: zeigAufg, stand: zeigStand })[view]();
@@ -137,7 +138,7 @@
     $('#esave').addEventListener('click', () => {
       const [a, b, z, n] = ['#eq', '#ea', '#ez', '#ee'].map((x) => $(x).value.trim());
       if (!a || !b) { $('#emsg').textContent = 'Frage und Antwort dürfen nicht leer sein.'; return; }
-      const o = C[cur]; S.e[cur] = a === o[3] && b === o[4] && z === o[5] ? { at: Date.now() } : { q: a, a: b, z, at: Date.now() }; if (n) S.e[cur].n = n; save(); zu();
+      speichere(cur, a, b, z, n); zu();
     });
   }
   document.addEventListener('keydown', (e) => {
@@ -181,17 +182,50 @@
   /* ---------- Lernstand ---------- */
   const enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
+  /* ---------- Kartenübersicht (aus dem Lernstand) ---------- */
+  let ueb = null, uedit = '';
+  function speichere(id, a, b, z, n) {
+    const o = C[id]; S.e[id] = a === o[3] && b === o[4] && z === o[5] ? { at: Date.now() } : { q: a, a: b, z, at: Date.now() };
+    if (n) S.e[id].n = n; save();
+  }
+  function zeigUeb() {
+    const [s, t] = ueb, L = deck().filter((c) => c[1] === s && (!t || c[2] === t)).sort((x, y) => TI[x[2]] - TI[y[2]]);
+    const ST = { b: ['b', 'nicht gewusst'], o: ['o', 'teilweise'], g: ['g', 'gewusst'], '': ['', 'neu'] };
+    const item = (id) => {
+      const c = karte(id), [k, txt] = ST[st(id)];
+      if (uedit === id) return `<form class="karte ed" data-f="${id}"><div class="oben"><span>Karte bearbeiten</span><span>${esc(TN[c[2]])}</span></div><label>Frage<textarea name="q" rows="3">${esc(c[3])}</textarea></label><label>Antwort<textarea name="a" rows="8">${esc(c[4])}</textarea></label><label>Rand-Info / Zusatz (gelbes Feld, freiwillig)<textarea name="z" rows="2">${esc(c[5])}</textarea></label><label>Eselsbrücke (rosa Feld, freiwillig)<textarea name="n" rows="2">${esc(c[8])}</textarea></label><p class="soft">**Wort** markiert etwas farbig. Eine Zeile mit „- “ am Anfang wird ein Aufzählungspunkt.</p><p class="emsg" role="alert"></p><div class="row"><button class="main" type="button" data-us="${id}">Speichern</button><button type="button" data-ua>Abbrechen</button>${geaendert(id) ? `<button type="button" data-uo="${id}">Original zurückholen</button>` : ''}</div></form>`;
+      return `<details class="uk"><summary><span class="dot ${k}" title="${txt}"></span><span class="uq">${inl(c[3].split('\n')[0])}${FLAG[c[7]] || ''}${geaendert(id) ? '<span class="tag">bearbeitet</span>' : ''}${c[8] ? '<span class="tag esel-t">Eselsbrücke</span>' : ''}</span></summary><div class="ans">${c[3].includes('\n') ? `<div class="frage">${fmt(c[3])}</div>` : ''}${fmt(c[4])}${c[5] ? `<p class="extra">${inl(c[5])}</p>` : ''}${c[8] ? `<p class="esel"><b>Eselsbrücke:</b> ${inl(c[8])}</p>` : ''}<span class="src">${esc(TN[c[2]])} · ${txt} · Quelle: ${esc(c[6])}</span><div class="row"><button type="button" data-ub="${id}">Bearbeiten</button><button type="button" data-ud="${id}">Löschen</button></div></div></details>`;
+    };
+    $('#stand').innerHTML = `<div class="row sp"><button type="button" id="uzur">‹ Zurück zum Lernstand</button></div>
+      <div><h2>${esc(STACK[s])}${t ? ' · ' + esc(TN[t]) : ''}</h2><p class="soft">${L.length} Karten. Antippen zeigt die Antwort. Gelöschte Karten holst du unten im Lernstand zurück.</p></div>
+      <div class="uliste">${L.map((c) => item(c[0])).join('') || '<p>Keine Karten.</p>'}</div>`;
+    $('#uzur').addEventListener('click', () => { ueb = null; uedit = ''; zeigStand(); window.scrollTo(0, 0); });
+    $$('[data-ub]').forEach((b) => b.addEventListener('click', () => { uedit = b.dataset.ub; zeigUeb(); const f = $(`[data-f="${uedit}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.querySelector('textarea').focus(); } }));
+    $$('[data-ud]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.ud; S.x[id] = { del: 1, at: Date.now() }; last = null; if (cur === id) cur = ''; save(); baue(); zeigUeb(); }));
+    $$('[data-ua]').forEach((b) => b.addEventListener('click', () => { uedit = ''; zeigUeb(); }));
+    $$('[data-uo]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.uo, n = (S.e[id] || {}).n; S.e[id] = n ? { n, at: Date.now() } : { at: Date.now() }; save(); uedit = ''; zeigUeb(); }));
+    $$('[data-us]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.us, f = $(`[data-f="${id}"]`), v = (k) => f.elements[k].value.trim();
+      if (!v('q') || !v('a')) { f.querySelector('.emsg').textContent = 'Frage und Antwort dürfen nicht leer sein.'; return; }
+      speichere(id, v('q'), v('a'), v('z'), v('n')); uedit = ''; zeigUeb();
+    }));
+    $$('#stand form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+  }
+
   function zeigStand() {
+    if (ueb) return zeigUeb();
     const D = deck(), W2 = CARDS.filter((c) => weg(c[0]));
     const z = (l, r) => l.filter((c) => st(c[0]) === r).length;
-    const reihe = (n, l) => `<div class="th"><span>${esc(n)}</span><div class="bar">${['g', 'o', 'b'].map((r) => `<span class="${r}" style="width:${z(l, r) / (l.length || 1) * 100}%"></span>`).join('')}</div><span class="soft">${z(l, 'g')} von ${l.length}</span></div>`;
+    const reihe = (n, l, k) => `<button type="button" class="th" data-ue="${k}" title="Karten ansehen"><span>${esc(n)} <span class="soft">›</span></span><div class="bar">${['g', 'o', 'b'].map((r) => `<span class="${r}" style="width:${z(l, r) / (l.length || 1) * 100}%"></span>`).join('')}</div><span class="soft">${z(l, 'g')} von ${l.length}</span></button>`;
     const tage = Math.max(0, Math.ceil((KLMORGEN - Date.now()) / 864e5));
     $('#stand').innerHTML = `<div><p class="gross num">${z(D, 'g')} von ${D.length} Karten gewusst</p><p class="soft">Klausur am 21.12.2026, ca. 15 Uhr${tage ? ` · noch ${tage} ${tage === 1 ? 'Tag' : 'Tage'}` : ''}. Grün = gewusst, gelb = teilweise, rot = nicht gewusst.</p></div>
-      ${Object.entries(STACK).map(([s, n]) => `<div><h2>${n}</h2>${TOPICS.filter(([i]) => D.some((c) => c[1] === s && c[2] === i)).map(([i, tn]) => reihe(tn, D.filter((c) => c[1] === s && c[2] === i))).join('')}</div>`).join('')}
+      <p class="soft">Tippe auf ein Thema, um alle Karten darin zu sehen, zu bearbeiten oder zu löschen.</p>
+      ${Object.entries(STACK).map(([s, n]) => `<div><div class="row sp"><h2>${n}</h2><button type="button" data-ue="${s}|">Alle ${D.filter((c) => c[1] === s).length} Karten ansehen</button></div>${TOPICS.filter(([i]) => D.some((c) => c[1] === s && c[2] === i)).map(([i, tn]) => reihe(tn, D.filter((c) => c[1] === s && c[2] === i), s + '|' + i)).join('')}</div>`).join('')}
       <div class="panel"><h2>Auf ein anderes Gerät mitnehmen</h2><p>Der Lernstand liegt nur in diesem Browser. Code hier kopieren und auf dem anderen Gerät einfügen. Pro Karte zählt der neuere Stand. Bearbeitete und gelöschte Karten und Eselsbrücken kommen mit.</p><textarea id="code" rows="3" aria-label="Code für den Lernstand" placeholder="Code hier einfügen"></textarea><div class="row"><button class="main" id="copy" type="button">Meinen Code kopieren</button><button id="paste" type="button" style="background:var(--bg)">Eingefügten Code übernehmen</button></div><p class="soft" id="cmsg" role="status"></p></div>
       ${W2.length ? `<div><h2>Gelöschte Karten</h2><div class="liste">${W2.map((c) => `<button type="button" data-w="${c[0]}"><span>${esc(karte(c[0])[3])}</span><span>Wiederherstellen</span></button>`).join('')}</div></div>` : ''}
       <div class="row"><button id="reset" type="button">Lernstand zurücksetzen</button><span class="soft">Bearbeitete und gelöschte Karten bleiben, wie sie sind.</span></div>`;
     $$('[data-w]').forEach((b) => b.addEventListener('click', () => { S.x[b.dataset.w] = { at: Date.now() }; last = null; save(); baue(); zeigStand(); }));
+    $$('[data-ue]').forEach((b) => b.addEventListener('click', () => { ueb = b.dataset.ue.split('|'); uedit = ''; zeigUeb(); window.scrollTo(0, 0); }));
     const msg = (t) => { $('#cmsg').textContent = t; };
     $('#copy').addEventListener('click', async () => { const c = enc({ c: S.c, t: S.t, e: S.e, x: S.x }); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); msg('Kopiert.'); } catch (e) { msg('Der Code steht im Feld. Bitte von Hand kopieren.'); } });
     $('#paste').addEventListener('click', () => {
