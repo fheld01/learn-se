@@ -38,7 +38,7 @@
   let view = 'karten';
   function geh(v, keep) {
     view = ['karten', 'aufgaben', 'stand'].includes(v) ? v : 'karten';
-    if (view !== 'stand') { ueb = null; uedit = ''; }
+    if (view !== 'stand') { ueb = null; uedit = ''; such = ''; }
     ['karten', 'aufgaben', 'stand'].forEach((x) => { $('#' + x).hidden = x !== view; });
     $$('[data-go]').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     ({ karten: zeigKarte, aufgaben: zeigAufg, stand: zeigStand })[view]();
@@ -193,28 +193,42 @@
     const o = C[id]; S.e[id] = a === o[3] && b === o[4] && z === o[5] ? { at: Date.now() } : { q: a, a: b, z, at: Date.now() };
     if (n) S.e[id].n = n; save();
   }
+  let such = '';
+  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\*\*/g, '');
   function zeigUeb() {
-    const [s, t] = ueb, L = deck().filter((c) => c[1] === s && (!t || c[2] === t)).sort((x, y) => TI[x[2]] - TI[y[2]] || CARDS.indexOf(x) - CARDS.indexOf(y));
+    const [s, t] = ueb, alle = s === '*';
+    $('#stand').innerHTML = `<div class="row sp"><button type="button" id="uzur">‹ Zurück zum Lernstand</button></div>
+      <div><h2>${alle ? 'Karten suchen' : esc(STACK[s]) + (t ? ' · ' + esc(TN[t]) : '')}</h2></div>
+      <input type="search" id="such" class="such" placeholder="${alle ? 'In allen Karten suchen (Frage, Antwort, Zusatz, Eselsbrücke)' : 'In diesen Karten suchen'}" aria-label="Karten durchsuchen" value="${esc(such)}" autocomplete="off">
+      <div id="ul"></div>`;
+    $('#uzur').addEventListener('click', () => { ueb = null; uedit = ''; such = ''; zeigStand(); window.scrollTo(0, 0); });
+    $('#such').addEventListener('input', (e) => { such = e.target.value; uedit = ''; liste(); });
+    liste();
+  }
+  function liste() {
+    const [s, t] = ueb, alle = s === '*', w = norm(such).split(/\s+/).filter(Boolean);
+    const passt = (c) => { const k = karte(c[0]), h = norm([k[3], k[4], k[5], k[8]].join(' ')); return w.every((x) => h.includes(x)); };
+    const L = deck().filter((c) => (alle || c[1] === s) && (!t || c[2] === t) && passt(c)).sort((x, y) => TI[x[2]] - TI[y[2]] || (x[1] === y[1] ? 0 : x[1] === 'b' ? -1 : 1) || CARDS.indexOf(x) - CARDS.indexOf(y));
     const ST = { b: ['b', 'nicht gewusst'], o: ['o', 'teilweise'], g: ['g', 'gewusst'], '': ['', 'neu'] };
     const item = (id) => {
       const c = karte(id), [k, txt] = ST[st(id)];
       if (uedit === id) return `<form class="karte ed" data-f="${id}"><div class="oben"><span>Karte bearbeiten</span><span>${esc(TN[c[2]])}</span></div><label>Frage<textarea name="q" rows="3">${esc(c[3])}</textarea></label><label>Antwort<textarea name="a" rows="8">${esc(c[4])}</textarea></label><label>Rand-Info / Zusatz (gelbes Feld, freiwillig)<textarea name="z" rows="2">${esc(c[5])}</textarea></label><label>Eselsbrücke (rosa Feld, freiwillig)<textarea name="n" rows="2">${esc(c[8])}</textarea></label><p class="soft">**Wort** markiert etwas farbig. Eine Zeile mit „- “ am Anfang wird ein Aufzählungspunkt.</p><p class="emsg" role="alert"></p><div class="row"><button class="main" type="button" data-us="${id}">Speichern</button><button type="button" data-ua>Abbrechen</button>${geaendert(id) ? `<button type="button" data-uo="${id}">Original zurückholen</button>` : ''}</div></form>`;
-      return `<details class="uk"><summary><span class="dot ${k}" title="${txt}"></span><span class="uq">${inl(c[3].split('\n')[0])}${FLAG[c[7]] || ''}${geaendert(id) ? '<span class="tag">bearbeitet</span>' : ''}${c[8] ? '<span class="tag esel-t">Eselsbrücke</span>' : ''}</span></summary><div class="ans">${c[3].includes('\n') ? `<div class="frage">${fmt(c[3])}</div>` : ''}${fmt(c[4])}${c[5] ? `<p class="extra">${inl(c[5])}</p>` : ''}${c[8] ? `<p class="esel"><b>Eselsbrücke:</b> ${inl(c[8])}</p>` : ''}<span class="src">${esc(TN[c[2]])} · ${txt} · Quelle: ${esc(c[6])}</span><div class="row"><button type="button" data-ub="${id}">Bearbeiten</button><button type="button" data-ud="${id}">Löschen</button></div></div></details>`;
+      return `<details class="uk"><summary><span class="dot ${k}" title="${txt}"></span><span class="uq">${inl(c[3].split('\n')[0])}${alle ? `<span class="tag${c[1] === 'b' ? '' : ' w-t'}">${c[1] === 'b' ? 'BSDS' : 'Weitere'}</span>` : ''}${FLAG[c[7]] || ''}${geaendert(id) ? '<span class="tag">bearbeitet</span>' : ''}${c[8] ? '<span class="tag esel-t">Eselsbrücke</span>' : ''}</span></summary><div class="ans">${c[3].includes('\n') ? `<div class="frage">${fmt(c[3])}</div>` : ''}${fmt(c[4])}${c[5] ? `<p class="extra">${inl(c[5])}</p>` : ''}${c[8] ? `<p class="esel"><b>Eselsbrücke:</b> ${inl(c[8])}</p>` : ''}<span class="src">${esc(TN[c[2]])} · ${txt} · Quelle: ${esc(c[6])}</span><div class="row"><button type="button" data-ub="${id}">Bearbeiten</button><button type="button" data-ud="${id}">Löschen</button></div></div></details>`;
     };
-    $('#stand').innerHTML = `<div class="row sp"><button type="button" id="uzur">‹ Zurück zum Lernstand</button></div>
-      <div><h2>${esc(STACK[s])}${t ? ' · ' + esc(TN[t]) : ''}</h2><p class="soft">${L.length} Karten. Antippen zeigt die Antwort. Gelöschte Karten holst du unten im Lernstand zurück.</p></div>
-      <div class="uliste">${L.map((c, n) => (!t && (n === 0 || L[n - 1][2] !== c[2]) ? `<h3 class="uthema">${esc(TN[c[2]])} <span class="soft">${L.filter((x) => x[2] === c[2]).length}</span></h3>` : '') + item(c[0])).join('') || '<p>Keine Karten.</p>'}</div>`;
-    $('#uzur').addEventListener('click', () => { ueb = null; uedit = ''; zeigStand(); window.scrollTo(0, 0); });
-    $$('[data-ub]').forEach((b) => b.addEventListener('click', () => { uedit = b.dataset.ub; zeigUeb(); const f = $(`[data-f="${uedit}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.querySelector('textarea').focus(); } }));
-    $$('[data-ud]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.ud; S.x[id] = { del: 1, at: Date.now() }; last = null; if (cur === id) cur = ''; save(); baue(); zeigUeb(); }));
-    $$('[data-ua]').forEach((b) => b.addEventListener('click', () => { uedit = ''; zeigUeb(); }));
-    $$('[data-uo]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.uo, n = (S.e[id] || {}).n; S.e[id] = n ? { n, at: Date.now() } : { at: Date.now() }; save(); uedit = ''; zeigUeb(); }));
+    const leerS = alle && !w.length;
+    const info = leerS ? 'Tippe einen Begriff ein, z. B. „Extension Point“ oder „Wasserfall“. Gesucht wird in beiden Stapeln.' : `${L.length} ${L.length === 1 ? 'Karte' : 'Karten'}${w.length ? ' gefunden' : ''}. Antippen zeigt die Antwort. Gelöschte Karten holst du unten im Lernstand zurück.`;
+    $('#ul').innerHTML = `<p class="soft" role="status">${info}</p>` + (leerS ? '' : `<div class="uliste">${L.map((c, n) => (!t && (n === 0 || L[n - 1][2] !== c[2]) ? `<h3 class="uthema">${esc(TN[c[2]])} <span class="soft">${L.filter((x) => x[2] === c[2]).length}</span></h3>` : '') + item(c[0])).join('') || (w.length ? '<p>Nichts gefunden.</p>' : '<p>Keine Karten.</p>')}</div>`);
+    if (w.length && L.length <= 3) $$('#ul details').forEach((d) => { d.open = true; });
+    $$('[data-ub]').forEach((b) => b.addEventListener('click', () => { uedit = b.dataset.ub; liste(); const f = $(`[data-f="${uedit}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.querySelector('textarea').focus(); } }));
+    $$('[data-ud]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.ud; S.x[id] = { del: 1, at: Date.now() }; last = null; if (cur === id) cur = ''; save(); baue(); liste(); }));
+    $$('[data-ua]').forEach((b) => b.addEventListener('click', () => { uedit = ''; liste(); }));
+    $$('[data-uo]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.uo, n = (S.e[id] || {}).n; S.e[id] = n ? { n, at: Date.now() } : { at: Date.now() }; save(); uedit = ''; liste(); }));
     $$('[data-us]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.us, f = $(`[data-f="${id}"]`), v = (k) => f.elements[k].value.trim();
       if (!v('q') || !v('a')) { f.querySelector('.emsg').textContent = 'Frage und Antwort dürfen nicht leer sein.'; return; }
-      speichere(id, v('q'), v('a'), v('z'), v('n')); uedit = ''; zeigUeb();
+      speichere(id, v('q'), v('a'), v('z'), v('n')); uedit = ''; liste();
     }));
-    $$('#stand form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+    $$('#ul form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
   }
 
   function zeigStand() {
@@ -224,13 +238,15 @@
     const reihe = (n, l, k) => `<button type="button" class="th" data-ue="${k}" title="Karten ansehen"><span>${esc(n)} <span class="soft">›</span></span><div class="bar">${['g', 'o', 'b'].map((r) => `<span class="${r}" style="width:${z(l, r) / (l.length || 1) * 100}%"></span>`).join('')}</div><span class="soft">${z(l, 'g')} von ${l.length}</span></button>`;
     const tage = Math.max(0, Math.ceil((KLMORGEN - Date.now()) / 864e5));
     $('#stand').innerHTML = `<div><p class="gross num">${z(D, 'g')} von ${D.length} Karten gewusst</p><p class="soft">Klausur am 21.12.2026, ca. 15 Uhr${tage ? ` · noch ${tage} ${tage === 1 ? 'Tag' : 'Tage'}` : ''}. Grün = gewusst, gelb = teilweise, rot = nicht gewusst.</p></div>
+      <input type="search" id="such0" class="such" placeholder="Karten suchen (Frage, Antwort, Zusatz, Eselsbrücke)" aria-label="Karten suchen" autocomplete="off">
       <p class="soft">Tippe auf ein Thema, um alle Karten darin zu sehen, zu bearbeiten oder zu löschen.</p>
       ${Object.entries(STACK).map(([s, n]) => `<div><div class="row sp"><h2>${n}</h2><button type="button" data-ue="${s}|">Alle ${D.filter((c) => c[1] === s).length} Karten ansehen</button></div>${TOPICS.filter(([i]) => D.some((c) => c[1] === s && c[2] === i)).map(([i, tn]) => reihe(tn, D.filter((c) => c[1] === s && c[2] === i), s + '|' + i)).join('')}</div>`).join('')}
       <div class="panel"><h2>Auf ein anderes Gerät mitnehmen</h2><p>Der Lernstand liegt nur in diesem Browser. Code hier kopieren und auf dem anderen Gerät einfügen. Pro Karte zählt der neuere Stand. Bearbeitete und gelöschte Karten und Eselsbrücken kommen mit.</p><textarea id="code" rows="3" aria-label="Code für den Lernstand" placeholder="Code hier einfügen"></textarea><div class="row"><button class="main" id="copy" type="button">Meinen Code kopieren</button><button id="paste" type="button" style="background:var(--bg)">Eingefügten Code übernehmen</button></div><p class="soft" id="cmsg" role="status"></p></div>
       ${W2.length ? `<div><h2>Gelöschte Karten</h2><div class="liste">${W2.map((c) => `<button type="button" data-w="${c[0]}"><span>${esc(karte(c[0])[3])}</span><span>Wiederherstellen</span></button>`).join('')}</div></div>` : ''}
       <div class="row"><button id="reset" type="button">Lernstand zurücksetzen</button><span class="soft">Bearbeitete und gelöschte Karten bleiben, wie sie sind.</span></div>`;
     $$('[data-w]').forEach((b) => b.addEventListener('click', () => { S.x[b.dataset.w] = { at: Date.now() }; last = null; save(); baue(); zeigStand(); }));
-    $$('[data-ue]').forEach((b) => b.addEventListener('click', () => { ueb = b.dataset.ue.split('|'); uedit = ''; zeigUeb(); window.scrollTo(0, 0); }));
+    $$('[data-ue]').forEach((b) => b.addEventListener('click', () => { ueb = b.dataset.ue.split('|'); uedit = ''; such = ''; zeigUeb(); window.scrollTo(0, 0); }));
+    $('#such0').addEventListener('input', (e) => { such = e.target.value; ueb = ['*', '']; uedit = ''; zeigUeb(); const i = $('#such'); i.focus(); i.setSelectionRange(such.length, such.length); });
     const msg = (t) => { $('#cmsg').textContent = t; };
     $('#copy').addEventListener('click', async () => { const c = enc({ c: S.c, t: S.t, e: S.e, x: S.x }); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); msg('Kopiert.'); } catch (e) { msg('Der Code steht im Feld. Bitte von Hand kopieren.'); } });
     $('#paste').addEventListener('click', () => {
