@@ -26,7 +26,7 @@
     let out = '', ul = false;
     String(s).split('\n').forEach((z) => {
       const f = z.match(/^\{fig:(\w+)\}$/);
-      if (f) { if (ul) { out += '</ul>'; ul = false; } out += FIGS[f[1]] ? `<div class="fig">${window.BPMN.render(FIGS[f[1]])}</div>` : ''; return; }
+      if (f) { if (ul) { out += '</ul>'; ul = false; } out += FIGS[f[1]] ? `<div class="fig">${typeof FIGS[f[1]] === 'string' ? FIGS[f[1]] : window.BPMN.render(FIGS[f[1]])}</div>` : ''; return; }
       if (/^- /.test(z)) { if (!ul) { out += '<ul>'; ul = true; } out += `<li>${inl(z.slice(2))}</li>`; return; }
       if (ul) { out += '</ul>'; ul = false; }
       if (z.trim()) out += `<p>${inl(z)}</p>`;
@@ -88,7 +88,12 @@
     const { pos, txt, ...neu } = plan(cur, r);
     S.c[cur] = { r, n: (S.c[cur] ? S.c[cur].n : 0) + 1, at: Date.now(), ...neu };
     if (pos) q.splice(Math.min(pos, q.length), 0, cur);
-    if (!frei) pool().forEach((i) => { if (S.c[i] && i !== last.id && !q.includes(i) && faellig(i)) q.splice(Math.min(2, q.length), 0, i); });
+    const ord = (i) => TI[C[i][2]] * 1e4 + CARDS.indexOf(C[i]);
+    if (!frei) pool().forEach((i) => {
+      if (!S.c[i] || i === last.id || q.includes(i) || !faellig(i)) return;
+      if (S.set.mix) return q.splice(Math.min(2, q.length), 0, i);
+      const j = q.findIndex((x) => ord(x) > ord(i)); q.splice(j < 0 ? q.length : j, 0, i); /* nach Thema einsortieren */
+    });
     cur = q.shift() || ''; auf = false; save(); zeigKarte();
   }
   function rueck() {
@@ -189,7 +194,7 @@
     if (n) S.e[id].n = n; save();
   }
   function zeigUeb() {
-    const [s, t] = ueb, L = deck().filter((c) => c[1] === s && (!t || c[2] === t)).sort((x, y) => TI[x[2]] - TI[y[2]]);
+    const [s, t] = ueb, L = deck().filter((c) => c[1] === s && (!t || c[2] === t)).sort((x, y) => TI[x[2]] - TI[y[2]] || CARDS.indexOf(x) - CARDS.indexOf(y));
     const ST = { b: ['b', 'nicht gewusst'], o: ['o', 'teilweise'], g: ['g', 'gewusst'], '': ['', 'neu'] };
     const item = (id) => {
       const c = karte(id), [k, txt] = ST[st(id)];
@@ -198,7 +203,7 @@
     };
     $('#stand').innerHTML = `<div class="row sp"><button type="button" id="uzur">‹ Zurück zum Lernstand</button></div>
       <div><h2>${esc(STACK[s])}${t ? ' · ' + esc(TN[t]) : ''}</h2><p class="soft">${L.length} Karten. Antippen zeigt die Antwort. Gelöschte Karten holst du unten im Lernstand zurück.</p></div>
-      <div class="uliste">${L.map((c) => item(c[0])).join('') || '<p>Keine Karten.</p>'}</div>`;
+      <div class="uliste">${L.map((c, n) => (!t && (n === 0 || L[n - 1][2] !== c[2]) ? `<h3 class="uthema">${esc(TN[c[2]])} <span class="soft">${L.filter((x) => x[2] === c[2]).length}</span></h3>` : '') + item(c[0])).join('') || '<p>Keine Karten.</p>'}</div>`;
     $('#uzur').addEventListener('click', () => { ueb = null; uedit = ''; zeigStand(); window.scrollTo(0, 0); });
     $$('[data-ub]').forEach((b) => b.addEventListener('click', () => { uedit = b.dataset.ub; zeigUeb(); const f = $(`[data-f="${uedit}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.querySelector('textarea').focus(); } }));
     $$('[data-ud]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.ud; S.x[id] = { del: 1, at: Date.now() }; last = null; if (cur === id) cur = ''; save(); baue(); zeigUeb(); }));
