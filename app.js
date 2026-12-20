@@ -10,9 +10,15 @@
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   /* ---------- Lernstand ---------- */
-  const leer = () => ({ c: {}, t: {}, e: {}, x: {}, set: { stack: 'b', mix: false }, });
+  const leer = () => ({ c: {}, t: {}, e: {}, x: {}, n: {}, k: {}, set: { stack: 'b', mix: false }, });
   let S = leer();
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.c) S = { ...leer(), ...x, set: { ...leer().set, ...x.set } }; } catch (e) { /* leerer Stand */ }
+  /* n = eigene Karten: { id: { s, t, q, a, at } } */
+  const eigen = (id, v) => { if (C[id] || !v || !v.q || !TN[v.t]) return; const c = [id, v.s === 'b' ? 'b' : 'w', v.t, v.q, v.a, '', 'Eigene Karte', '']; CARDS.push(c); C[id] = c; };
+  /* k = eigene Kategorien: { id: name }, stehen hinter LE 10 */
+  const kat = (id, name) => { if (TN[id] || !name) return; TOPICS.push([id, name]); TN[id] = name; TI[id] = TOPICS.length - 1; };
+  Object.entries(S.k || {}).forEach(([i, v]) => kat(i, v));
+  Object.entries(S.n || {}).forEach(([i, v]) => eigen(i, v));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privat */ } };
   /* e = bearbeitete Karten, x = gelöschte Karten; das Original in karten.js bleibt unverändert */
   const weg = (i) => !!(S.x[i] && S.x[i].del), geaendert = (i) => !!(S.e[i] && S.e[i].q);
@@ -120,7 +126,7 @@
     $('#karten').innerHTML = `<div class="chips stapel" role="group" aria-label="Stapel wählen">${Object.entries(STACK).map(([i, n]) => `<button type="button" data-s="${i}" aria-pressed="${S.set.stack === i}">${n} <span class="soft">${deck().filter((c) => c[1] === i).length}</span></button>`).join('')}</div>
       <p><b>${z} von ${p.length} Karten gewusst${jetzt ? `, ${jetzt} zum Wiederholen dran` : ''}.</b> Antwort erst im Kopf oder auf Papier, dann umdrehen.</p>
       <div><div class="tabs" role="group" aria-label="Thema wählen">${[['', 'Alle'], ...themen].map(([i, n]) => `<button type="button" data-t="${i}" aria-pressed="${thema === i}">${esc(n)}</button>`).join('')}</div><div class="kasten">${k}</div></div>
-      <div class="row sp"><div class="row"><label class="sw"><input type="checkbox" id="mix" ${S.set.mix ? 'checked' : ''}>Mischen (sonst nach Thema)</label></div><div class="row">${c && !edit ? '<button id="kedit" type="button">Bearbeiten</button><button id="kdel" type="button">Löschen</button>' : ''}<button id="undo" type="button" ${last ? '' : 'disabled'} title="Cmd+Z / Strg+Z">${last && last.del ? 'Löschen rückgängig' : 'Rückgängig'} <span class="soft">⌘Z</span></button></div></div>${last && last.del ? '<p class="soft" role="status">Karte gelöscht. Wiederherstellen geht mit ⌘Z oder unter „Lernstand“.</p>' : ''}`;
+      <div class="row sp"><div class="row"><label class="sw"><input type="checkbox" id="mix" ${S.set.mix ? 'checked' : ''}>Mischen (sonst nach Thema)</label><button id="kneu" type="button">+ Neue Karte</button></div><div class="row">${c && !edit ? '<button id="kedit" type="button">Bearbeiten</button><button id="kdel" type="button">Löschen</button>' : ''}<button id="undo" type="button" ${last ? '' : 'disabled'} title="Cmd+Z / Strg+Z">${last && last.del ? 'Löschen rückgängig' : 'Rückgängig'} <span class="soft">⌘Z</span></button></div></div>${last && last.del ? '<p class="soft" role="status">Karte gelöscht. Wiederherstellen geht mit ⌘Z oder unter „Lernstand“.</p>' : ''}`;
     $('.tabs').scrollLeft = sl; bindKarte();
     $$('[data-s]').forEach((b) => b.addEventListener('click', () => { S.set.stack = b.dataset.s; thema = ''; edit = false; last = null; save(); baue(); zeigKarte(); }));
     $$('[data-t]').forEach((b) => b.addEventListener('click', () => { thema = b.dataset.t; edit = false; last = null; baue(); zeigKarte(); }));
@@ -132,6 +138,7 @@
     $('#undo').addEventListener('click', rueck);
   }
   function bindKarte() {
+    $('#kneu').addEventListener('click', () => { geh('stand'); neuForm(S.set.stack + '|' + thema, 1); });
     if ($('#kedit')) $('#kedit').addEventListener('click', () => { edit = true; zeigKarte(); $('#eq').focus(); });
     if ($('#kesel')) $('#kesel').addEventListener('click', (e) => { e.stopPropagation(); edit = true; zeigKarte(); $('#ee').focus(); });
     if ($('#kdel')) $('#kdel').addEventListener('click', () => { last = { id: cur, del: true, q: [...q], auf }; S.x[cur] = { del: 1, at: Date.now() }; cur = q.shift() || ''; auf = false; save(); zeigKarte(); });
@@ -198,11 +205,12 @@
   function zeigUeb() {
     const [s, t] = ueb, alle = s === '*';
     $('#stand').innerHTML = `<div class="row sp"><button type="button" id="uzur">‹ Zurück zum Lernstand</button></div>
-      <div><h2>${alle ? 'Karten suchen' : esc(STACK[s]) + (t ? ' · ' + esc(TN[t]) : '')}</h2></div>
+      <div class="row sp"><h2>${alle ? 'Karten suchen' : esc(STACK[s]) + (t ? ' · ' + esc(TN[t]) : '')}</h2><button type="button" class="main" data-neu="${alle ? 'w' : s}|${t || ''}">+ Neue Karte</button></div>
       <input type="search" id="such" class="such" placeholder="${alle ? 'In allen Karten suchen (Frage, Antwort, Zusatz, Eselsbrücke)' : 'In diesen Karten suchen'}" aria-label="Karten durchsuchen" value="${esc(such)}" autocomplete="off">
       <div id="ul"></div>`;
     $('#uzur').addEventListener('click', () => { ueb = null; uedit = ''; such = ''; zeigStand(); window.scrollTo(0, 0); });
     $('#such').addEventListener('input', (e) => { such = e.target.value; uedit = ''; liste(); });
+    $$('[data-neu]').forEach((b) => b.addEventListener('click', () => neuForm(b.dataset.neu)));
     liste();
   }
   function liste() {
@@ -231,6 +239,37 @@
     $$('#ul form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
   }
 
+  function neuForm(v, von) {
+    const [s0, t0] = v.split('|'), zur = ueb;
+    $('#stand').innerHTML = `<div class="row sp"><button type="button" id="nzur">‹ Zurück</button></div>
+      <form class="karte ed" id="nf"><div class="oben"><span>Neue Karte</span></div>
+      <label>Stapel<select name="s">${Object.entries(STACK).map(([i, n]) => `<option value="${i}" ${i === s0 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label>Thema / Kategorie<select name="t">${TOPICS.map(([i, n]) => `<option value="${i}" ${i === t0 ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="+">+ Neue Kategorie …</option></select></label>
+      <label id="nkl" hidden>Name der neuen Kategorie<input name="k" type="text" class="such" placeholder="z. B. Meine Begriffe"></label>
+      <label>Frage<textarea name="q" rows="3"></textarea></label><label>Antwort<textarea name="a" rows="8"></textarea></label>
+      <label>Rand-Info / Zusatz (gelbes Feld, freiwillig)<textarea name="z" rows="2"></textarea></label><label>Eselsbrücke (rosa Feld, freiwillig)<textarea name="n" rows="2"></textarea></label>
+      <p class="soft">**Wort** markiert etwas farbig. Eine Zeile mit „- “ am Anfang wird ein Aufzählungspunkt. Die Karte kommt als „neu“ in den gewählten Stapel.</p><p class="emsg" role="alert"></p>
+      <div class="row"><button class="main" type="submit">Karte speichern</button><button type="button" id="nab">Abbrechen</button></div></form>`;
+    const back = () => { if (von) return geh('karten'); ueb = zur; uedit = ''; zeigStand(); window.scrollTo(0, 0); };
+    $('#nzur').addEventListener('click', back); $('#nab').addEventListener('click', back);
+    const f = $('#nf'); f.elements.q.focus();
+    f.elements.t.addEventListener('change', () => { $('#nkl').hidden = f.elements.t.value !== '+'; if (f.elements.t.value === '+') f.elements.k.focus(); });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault(); const g = (k) => f.elements[k].value.trim();
+      if (!g('q') || !g('a')) { f.querySelector('.emsg').textContent = 'Frage und Antwort dürfen nicht leer sein.'; return; }
+      let t = g('t');
+      if (t === '+') {
+        const nm = g('k'); if (!nm) { f.querySelector('.emsg').textContent = 'Bitte einen Namen für die neue Kategorie eingeben.'; return; }
+        const da = TOPICS.find(([, n]) => n.toLowerCase() === nm.toLowerCase());
+        if (da) t = da[0]; else { t = 'k' + Date.now().toString(36); S.k[t] = nm; kat(t, nm); }
+      }
+      const id = 'e' + Date.now().toString(36); S.n[id] = { s: g('s'), t, q: g('q'), a: g('a'), at: Date.now() }; eigen(id, S.n[id]);
+      if (g('z') || g('n')) { S.e[id] = { at: Date.now() }; if (g('z')) Object.assign(S.e[id], { q: g('q'), a: g('a'), z: g('z') }); if (g('n')) S.e[id].n = g('n'); }
+      save(); baue(); if (von) { geh('karten'); return; } ueb = [g('s'), t]; such = ''; uedit = ''; zeigUeb(); window.scrollTo(0, 0);
+      const m = document.createElement('p'); m.className = 'ok-msg'; m.setAttribute('role', 'status'); m.textContent = 'Karte gespeichert. Sie steht unten im Thema.'; $('#ul').prepend(m);
+    });
+  }
+
   function zeigStand() {
     if (ueb) return zeigUeb();
     const D = deck(), W2 = CARDS.filter((c) => weg(c[0]));
@@ -238,7 +277,7 @@
     const reihe = (n, l, k) => `<button type="button" class="th" data-ue="${k}" title="Karten ansehen"><span>${esc(n)} <span class="soft">›</span></span><div class="bar">${['g', 'o', 'b'].map((r) => `<span class="${r}" style="width:${z(l, r) / (l.length || 1) * 100}%"></span>`).join('')}</div><span class="soft">${z(l, 'g')} von ${l.length}</span></button>`;
     const tage = Math.max(0, Math.ceil((KLMORGEN - Date.now()) / 864e5));
     $('#stand').innerHTML = `<div><p class="gross num">${z(D, 'g')} von ${D.length} Karten gewusst</p><p class="soft">Klausur am 21.12.2026, ca. 15 Uhr${tage ? ` · noch ${tage} ${tage === 1 ? 'Tag' : 'Tage'}` : ''}. Grün = gewusst, gelb = teilweise, rot = nicht gewusst.</p></div>
-      <input type="search" id="such0" class="such" placeholder="Karten suchen (Frage, Antwort, Zusatz, Eselsbrücke)" aria-label="Karten suchen" autocomplete="off">
+      <div class="row such-row"><input type="search" id="such0" class="such" placeholder="Karten suchen (Frage, Antwort, Zusatz, Eselsbrücke)" aria-label="Karten suchen" autocomplete="off"><button type="button" class="main" data-neu="w|">+ Neue Karte</button></div>
       <p class="soft">Tippe auf ein Thema, um alle Karten darin zu sehen, zu bearbeiten oder zu löschen.</p>
       ${Object.entries(STACK).map(([s, n]) => `<div><div class="row sp"><h2>${n}</h2><button type="button" data-ue="${s}|">Alle ${D.filter((c) => c[1] === s).length} Karten ansehen</button></div>${TOPICS.filter(([i]) => D.some((c) => c[1] === s && c[2] === i)).map(([i, tn]) => reihe(tn, D.filter((c) => c[1] === s && c[2] === i), s + '|' + i)).join('')}</div>`).join('')}
       <div class="panel"><h2>Auf ein anderes Gerät mitnehmen</h2><p>Der Lernstand liegt nur in diesem Browser. Code hier kopieren und auf dem anderen Gerät einfügen. Pro Karte zählt der neuere Stand. Bearbeitete und gelöschte Karten und Eselsbrücken kommen mit.</p><textarea id="code" rows="3" aria-label="Code für den Lernstand" placeholder="Code hier einfügen"></textarea><div class="row"><button class="main" id="copy" type="button">Meinen Code kopieren</button><button id="paste" type="button" style="background:var(--bg)">Eingefügten Code übernehmen</button></div><p class="soft" id="cmsg" role="status"></p></div>
@@ -246,12 +285,15 @@
       <div class="row"><button id="reset" type="button">Lernstand zurücksetzen</button><span class="soft">Bearbeitete und gelöschte Karten bleiben, wie sie sind.</span></div>`;
     $$('[data-w]').forEach((b) => b.addEventListener('click', () => { S.x[b.dataset.w] = { at: Date.now() }; last = null; save(); baue(); zeigStand(); }));
     $$('[data-ue]').forEach((b) => b.addEventListener('click', () => { ueb = b.dataset.ue.split('|'); uedit = ''; such = ''; zeigUeb(); window.scrollTo(0, 0); }));
+    $$('[data-neu]').forEach((b) => b.addEventListener('click', () => neuForm(b.dataset.neu)));
     $('#such0').addEventListener('input', (e) => { such = e.target.value; ueb = ['*', '']; uedit = ''; zeigUeb(); const i = $('#such'); i.focus(); i.setSelectionRange(such.length, such.length); });
     const msg = (t) => { $('#cmsg').textContent = t; };
-    $('#copy').addEventListener('click', async () => { const c = enc({ c: S.c, t: S.t, e: S.e, x: S.x }); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); msg('Kopiert.'); } catch (e) { msg('Der Code steht im Feld. Bitte von Hand kopieren.'); } });
+    $('#copy').addEventListener('click', async () => { const c = enc({ c: S.c, t: S.t, e: S.e, x: S.x, n: S.n, k: S.k }); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); msg('Kopiert.'); } catch (e) { msg('Der Code steht im Feld. Bitte von Hand kopieren.'); } });
     $('#paste').addEventListener('click', () => {
       try {
         const x = dec($('#code').value); if (!x.c) throw 0; let n = 0;
+        Object.entries(x.k || {}).forEach(([i, v]) => { if (v && !S.k[i]) { S.k[i] = v; kat(i, v); } });
+        Object.entries(x.n || {}).forEach(([i, v]) => { if (v && !S.n[i]) { S.n[i] = v; eigen(i, v); n++; } });
         ['c', 't', 'e', 'x'].forEach((k) => Object.entries(x[k] || {}).forEach(([i, v]) => { if (v && (+v.at || 0) > ((S[k][i] || {}).at || 0) && (k === 't' ? T[i] : C[i])) { S[k][i] = v; n++; } }));
         last = null; edit = false; save(); baue(); zeigStand(); msg(`Übernommen: ${n} neuere Einträge.`);
       } catch (e) { msg('Das ist kein gültiger Code. Bitte noch mal vollständig kopieren.'); }
